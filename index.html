@@ -103,7 +103,8 @@ const illustrativeImages={
 };
 products.forEach(p=>{
  if(p.image) return;
- const n=norm(p.name), c=norm(p.category);
+ const imageNorm=v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ const n=imageNorm(p.name), c=imageNorm(p.category);
  let key="";
  if(/frango|ave|coxa|sobrecoxa|asa de frango|peito de frango/.test(n)||c.includes("aves e frangos")) key="chicken";
  else if(/suin|porco|bacon|linguica|linguiça|pernil|lombo/.test(n)||c.includes("carnes suinas")) key="pork";
