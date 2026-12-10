@@ -110,6 +110,21 @@ products.forEach(p=>{
 });
 // Imagens pesquisadas individualmente pelo nome do produto.
 // Quando não há correspondência visual confiável, manter o placeholder.
+const exactRetailImageMatches={
+ "Caixa Lacta Favoritos 250,6 g":"https://naturalterra.vtexassets.com/arquivos/ids/158709/Caixa-De-Bombons-De-Chocolate-Sortidos-Favoritos-Lacta-2506g.png?v=638671093505300000",
+ "Feijão carioca Kicaldo tipo 1 1 kg":"https://carrefourbrfood.vtexassets.com/arquivos/ids/194917/466506_1.jpg?v=639039321349470000",
+ "Sal Lebre refinado 1 kg":"https://cdn.webshopapp.com/shops/302974/files/474629352/500x500x2/image.jpg",
+ "Café Melitta tradicional vácuo 500 g":"https://lojamelitta.vteximg.com.br/arquivos/ids/161618-1000-1000/foto_cafe_melitta_tradicional_vacuo_500g_mlt-11005901_02.jpg?v=639016721747630000",
+ "Chocolate KitKat Nestlé ao leite 41,5 g":"https://assets.instabuy.app.br/ib.item.image.large/l-fda1f11c84a8489598df228d3f4210bf.png",
+ "Azeite Andorinha extra virgem 500 ml":"https://www.extrabom.com.br/uploads/produtos/original/8348_20180613154439_thumb_8348AzeitedeOlivaExtraVirgemAndorinhaVidro500ml.jpg",
+ "Leite em pó Ninho integral 380 g":"https://carrefourbr.vtexassets.com/arquivos/ids/183119784/image-0.jpg?v=638983950387430000",
+ "Biscoito cream cracker Vitarella 350 g":"https://static.paodeacucar.com/img/uploads/1/646/24617646.jpg"
+};
+products.forEach(p=>{
+ if(p.image) return;
+ const found=exactRetailImageMatches[p.name];
+ if(found){p.image=found;p.imageIllustrative=true;}
+});
 const productImageMatches={
  "Esfregão Mop Giratório":"https://down-br.img.susercontent.com/file/sg-11134201-7qvez-lg3qdmf9l82699",
  "Papel toalha interfolhado Newpaper":"https://cdn.awsli.com.br/2500x2500/1775/1775051/produto/134340987/7898616520035-tm6lqtszh4.png",
