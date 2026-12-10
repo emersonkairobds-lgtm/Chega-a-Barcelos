@@ -98,7 +98,7 @@ const illustrativeImages={
  chicken:"https://www.landwirtschaft-verstehen.at/fileadmin/user_upload/01_LW-fuer-alle/Weg_der_LM/Gefluegel/Huhn/Huehnerfleisch_c_bit24_Stock_adobe_com.jpeg",
  pork:"https://mcbeemeatco.com/cdn/shop/files/Pork_Box.jpg?v=1723984996&width=1500"
 };
-const imageNorm=v=>(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+const imageNorm=v=>(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 products.forEach(p=>{
  if(p.image) return;
  const c=imageNorm(p.category);
