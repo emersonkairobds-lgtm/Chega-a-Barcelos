@@ -108,6 +108,26 @@ products.forEach(p=>{
  else if(c==="carnes bovinas"||c==="carnes e charque") key="beef";
  if(key){p.image=illustrativeImages[key];p.imageIllustrative=true;}
 });
+// Imagens pesquisadas individualmente pelo nome do produto.
+// Quando não há correspondência visual confiável, manter o placeholder.
+const productImageMatches={
+ "Esfregão Mop Giratório":"https://down-br.img.susercontent.com/file/sg-11134201-7qvez-lg3qdmf9l82699",
+ "Papel toalha interfolhado Newpaper":"https://cdn.awsli.com.br/2500x2500/1775/1775051/produto/134340987/7898616520035-tm6lqtszh4.png",
+ "Luva vinil sem pó Nobre":"https://d2kh0jmrbw4y83.cloudfront.net/Custom/Content/Products/45/52/45521_luvas-de-vinil-tamanho-g-sem-po-100-unidades-nobre-1268757_m2_638232084946386531.jpg",
+ "Pulverizador 500 ml Nobre":"https://down-br.img.susercontent.com/file/br-11134207-7r98o-m0vktzarebhc2b",
+ "Papel A4 resma com 500 folhas":"https://www.abctoner.hu/media/catalog/product/cache/7/image/18538d4f576fe0e464f58cb9e3cc2611/p/a/paper.jpg",
+ "Chave de tubo americana 24 polegadas Wellborn PLT-23":"https://www.aibitech.com/147566-large_default/llave-stilson-24-a64mm-sti-24p-22015-pretul.jpg",
+ "Chave de tubo americana 18 polegadas Wellborn PLT-22":"https://casadosparafusos.fbitsstatic.net/img/p/chave-para-tubo-heavy-duty-18-belzer-213706bz-89690/268370.jpg?h=750&v=no-value&w=750",
+ "Alicate de pressão 10 polegadas Wellborn PLT-24":"https://ve.epaenlinea.com/media/catalog/product/cache/98843edd9177e230b1594f272520bdc5/b/6/b665c8bf-4b63-4cca-a120-92d3c5cdbf6c.jpg",
+ "Chave L de roda 23 mm PLT-16":"https://item-shopping.c.yimg.jp/i/n/i-tools_4938905001197",
+ "Chave de boca cruz 8×10×12×14 PLT-17":"https://ferremix.com.do/cdn/shop/files/T21800.jpg?v=1754325006",
+ "Barra de extensão tipo L 18 polegadas PLT-13":"https://i5.walmartimages.com/seo/JRSDRIVE-1-2-inch-12-drive-Tool-L-Handle-Socket-Wrench-Heavy-Duty-10-inch-Double-end-L-Shape-Extension-Bar-L-Handle-Use-Car-Truck-Van-E-2211A_39d95820-9834-43fe-8c3c-ceba6c929a66.5c1bc80d36791d40addf56fa6eea31dc.jpeg"
+};
+products.forEach(p=>{
+ if(p.image) return;
+ const found=productImageMatches[p.name];
+ if(found){p.image=found;p.imageIllustrative=true;}
+});
 function placeholderIcon(category){
  const c=imageNorm(category);
  if(c.includes("ferrament")) return "🔧";
