@@ -1,5 +1,5 @@
 {
-  "name": "50 Centavos — pequenas surpresas",
+  "name": "50 Centavos — microexperiências",
   "short_name": "50 Centavos",
   "start_url": "./",
   "scope": "./",
@@ -7,7 +7,7 @@
   "orientation": "portrait",
   "background_color": "#101116",
   "theme_color": "#111318",
-  "description": "Pequenas surpresas digitais: humor, curiosidades, mensagens e desafios.",
+  "description": "Pequenas experiências digitais de humor, curiosidades, criatividade e bem-estar.",
   "icons": [
     {
       "src": "./icon.svg",
@@ -15,5 +15,9 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
+  ],
+  "categories": [
+    "entertainment",
+    "lifestyle"
   ]
 }
