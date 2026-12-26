@@ -1,32 +1,32 @@
-# 50 Centavos
+PORT=10000
+DATABASE_URL=postgresql://...
+FRONTEND_URL=https://five0-centavos.onrender.com
+JWT_SECRET=generate-a-long-random-secret
+MP_ACCESS_TOKEN=APP_USR-...
+MP_WEBHOOK_SECRET=...
+RESEND_API_KEY=re_...
+EMAIL_FROM=50 Centavos <contato@seu-dominio.com>
 
-Aplicativo mobile-first de microexperiências digitais: humor, curiosidades, mensagens, desafios, criatividade e bem-estar.
 
-## Estado atual
+## Contas, carteira e pagamentos
 
-- Catálogo com 30 experiências principais e 1 bônus secreto desbloqueável.
-- Conteúdos gratuitos e prévias premium (preço planejado: R$ 0,50).
-- Busca, filtros por categoria, favoritos e histórico local.
-- Surpresa grátis diária.
-- Compartilhamento pelo menu nativo ou WhatsApp.
-- Instalação como PWA em navegadores compatíveis.
-- Cache offline básico via service worker.
-- Interface responsiva e navegação por teclado (Esc fecha a janela).
+O backend em `backend/` usa Node.js, Express e PostgreSQL. As contas são criadas com e-mail e senha; senhas são armazenadas com hash. A sessão usa cookie HttpOnly. O saldo é mantido em lançamentos no banco, e cada experiência premium é liberada uma única vez por usuário após débito de 1 crédito.
 
-## Importante
+Pacotes atuais:
+- 10 créditos: R$ 5,00
+- 20 créditos: R$ 10,00
+- 50 créditos: R$ 25,00
 
-Esta versão não processa pagamentos, não cria contas e não sincroniza dados entre dispositivos. O conteúdo premium é apenas uma prévia; não existe cobrança nem desbloqueio pago ativo. Não anunciar venda até integrar e testar um provedor de pagamento real, com validação no servidor.
+### Variáveis do backend
 
-Favoritos e histórico ficam no armazenamento local do navegador e podem ser apagados ao limpar os dados do app.
+Configure no Render: `DATABASE_URL`, `FRONTEND_URL`, `API_PUBLIC_URL`, `JWT_SECRET`, `MP_ACCESS_TOKEN` e `MP_WEBHOOK_SECRET`. Nunca coloque o Access Token do Mercado Pago no frontend ou no Git.
 
-## Publicação na Google Play
+### Antes de abrir vendas
 
-O site/PWA não é, por si só, um pacote Android AAB. Para publicar será necessário preparar um wrapper Android (por exemplo, Capacitor ou Trusted Web Activity), gerar e assinar o Android App Bundle, testar em dispositivos reais e concluir as declarações de privacidade, segurança, público-alvo e classificação etária no Play Console.
+1. Conectar as credenciais de produção do Mercado Pago.
+2. Cadastrar o webhook de pagamentos em `https://cinquenta-centavos-api.onrender.com/api/payments/webhook`.
+3. Fazer pagamentos de teste e verificar aprovação, rejeição, duplicidade e liberação de créditos.
+4. Migrar o banco de teste para um plano persistente com backups e o backend para um plano que não durma.
+5. Revisar termos, privacidade e suporte ao usuário.
 
-A política atual da Play exige que novos apps enviados a partir de 31/08/2026 tenham como alvo Android 16 / API 36 ou superior. Contas pessoais novas também podem precisar cumprir teste fechado com 12 participantes por 14 dias antes de solicitar acesso à produção.
-
-## Hospedagem
-
-Projeto estático hospedado no Render. O deploy acompanha a branch `app-50-centavos` e a pasta `50-centavos`.
-
-As alterações publicadas nessa branch devem disparar o deploy automático do serviço; confirme o novo commit no histórico de deploys após cada atualização.
+O banco Free do Render é apenas para testes: expira após 30 dias e não possui backups. Não usar para saldo real de clientes.
