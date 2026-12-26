@@ -28,3 +28,5 @@ A política atual da Play exige que novos apps enviados a partir de 31/08/2026 t
 ## Hospedagem
 
 Projeto estático hospedado no Render. O deploy acompanha a branch `app-50-centavos` e a pasta `50-centavos`.
+
+As alterações publicadas nessa branch devem disparar o deploy automático do serviço; confirme o novo commit no histórico de deploys após cada atualização.
