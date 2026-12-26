@@ -138,14 +138,6 @@ async function initDb() {
       email_verified BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
-    CREATE TABLE IF NOT EXISTS signup_codes (
-      email TEXT PRIMARY KEY,
-      password_hash TEXT NOT NULL,
-      code_hash TEXT NOT NULL,
-      expires_at TIMESTAMPTZ NOT NULL,
-      attempts INTEGER NOT NULL DEFAULT 0,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
     CREATE TABLE IF NOT EXISTS wallet_orders (
       id UUID PRIMARY KEY,
       user_id UUID NOT NULL REFERENCES users(id),
@@ -174,7 +166,6 @@ async function initDb() {
       PRIMARY KEY(user_id,item_id)
     );
     CREATE INDEX IF NOT EXISTS wallet_orders_user_created ON wallet_orders(user_id, created_at DESC);
-    CREATE INDEX IF NOT EXISTS signup_codes_expiry ON signup_codes(expires_at);
   `);
 }
 
@@ -203,20 +194,6 @@ async function auth(req, res, next) {
 function normalizeEmail(value) {
   return String(value || "").trim().toLowerCase().slice(0, 254);
 }
-async function sendCode(email, code) {
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) throw new Error("O envio de e-mail ainda não foi configurado no servidor.");
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.EMAIL_FROM,
-      to: [email],
-      subject: "Seu código de acesso ao 50 Centavos",
-      html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;padding:24px"><h1>50 Centavos ✨</h1><p>Use este código para confirmar seu e-mail:</p><div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:18px;background:#f2efff;border-radius:12px;text-align:center">${code}</div><p>O código expira em 10 minutos. Se você não solicitou, ignore esta mensagem.</p></div>`
-    })
-  });
-  if (!response.ok) throw new Error("Não foi possível enviar o e-mail de confirmação.");
-}
 
 app.get("/healthz", async (_req, res) => {
   try { await pool.query("SELECT 1"); res.json({ ok: true, service: "50-centavos-api" }); }
@@ -228,49 +205,17 @@ app.post("/api/auth/register", async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
     const password = String(req.body.password || "");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: "Informe um e-mail válido." });
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: "Informe um e-mail válido." });
     if (password.length < 8 || password.length > 72) return res.status(400).json({ error: "A senha precisa ter entre 8 e 72 caracteres." });
-    const existing = await pool.query("SELECT id FROM users WHERE email=$1", [email]);
-    if (existing.rowCount) return res.status(409).json({ error: "Este e-mail já possui conta. Entre nela." });
-    const code = String(crypto.randomInt(100000, 1000000));
     const passwordHash = await bcrypt.hash(password, 12);
-    const codeHash = await bcrypt.hash(code, 10);
-    await pool.query(`INSERT INTO signup_codes(email,password_hash,code_hash,expires_at,attempts)
-      VALUES($1,$2,$3,NOW()+INTERVAL '10 minutes',0)
-      ON CONFLICT(email) DO UPDATE SET password_hash=EXCLUDED.password_hash,code_hash=EXCLUDED.code_hash,expires_at=EXCLUDED.expires_at,attempts=0,created_at=NOW()`,
-      [email, passwordHash, codeHash]);
-    await sendCode(email, code);
-    res.json({ ok: true, message: "Enviamos um código de confirmação para seu e-mail." });
-  } catch (error) { res.status(503).json({ error: error.message || "Não foi possível criar a conta agora." }); }
-});
-app.post("/api/auth/verify", async (req, res) => {
-  const email = normalizeEmail(req.body.email), code = String(req.body.code || "").trim();
-  if (!email || !/^\d{6}$/.test(code)) return res.status(400).json({ error: "Confira o e-mail e o código de seis dígitos." });
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const result = await client.query("SELECT * FROM signup_codes WHERE email=$1 FOR UPDATE", [email]);
-    const pending = result.rows[0];
-    if (!pending || new Date(pending.expires_at) < new Date() || pending.attempts >= 5) {
-      await client.query("DELETE FROM signup_codes WHERE email=$1", [email]);
-      await client.query("COMMIT");
-      return res.status(400).json({ error: "Código expirado ou inválido. Faça o cadastro novamente." });
-    }
-    if (!await bcrypt.compare(code, pending.code_hash)) {
-      await client.query("UPDATE signup_codes SET attempts=attempts+1 WHERE email=$1", [email]);
-      await client.query("COMMIT");
-      return res.status(400).json({ error: "Código incorreto." });
-    }
     const userId = crypto.randomUUID();
-    const created = await client.query("INSERT INTO users(id,email,password_hash,email_verified) VALUES($1,$2,$3,TRUE) RETURNING id,email,email_verified", [userId,email,pending.password_hash]);
-    await client.query("DELETE FROM signup_codes WHERE email=$1", [email]);
-    await client.query("COMMIT");
+    const created = await pool.query("INSERT INTO users(id,email,password_hash,email_verified) VALUES($1,$2,$3,TRUE) RETURNING id,email,email_verified", [userId,email,passwordHash]);
     setSession(res, created.rows[0]);
-    res.json({ ok: true, user: { email, credits: 0 } });
+    res.status(201).json({ ok: true, user: { email, credits: 0 } });
   } catch (error) {
-    await client.query("ROLLBACK");
-    res.status(500).json({ error: "Não foi possível confirmar a conta." });
-  } finally { client.release(); }
+    if (error.code === "23505") return res.status(409).json({ error: "Este e-mail já possui conta. Entre nela." });
+    res.status(500).json({ error: "Não foi possível criar sua conta." });
+  }
 });
 app.post("/api/auth/login", async (req, res) => {
   const email = normalizeEmail(req.body.email), password = String(req.body.password || "");
