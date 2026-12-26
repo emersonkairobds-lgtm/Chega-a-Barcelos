@@ -91,7 +91,7 @@ body{font-family:"Nunito",system-ui,sans-serif;background:radial-gradient(ellips
 <nav class="nav"><button class="active" data-view="home">⌂ Início</button><button data-view="saved">♡ Favoritos</button><button data-view="history">◷ Vistos</button></nav>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="sheet"><div class="emoji" id="modalEmoji">✨</div><div class="eyebrow" id="modalCat">SURPRESA</div><h2 id="modalTitle"></h2><p id="modalText"></p><div id="messageSeries" class="series-note hidden"></div><div id="premiumNote" class="notice hidden">CONTEÚDO PREMIUM. Cada experiência custa 1 crédito (R$ 0,50). O crédito é usado uma única vez; depois, o conteúdo fica liberado na sua conta.</div><div class="actions"><button class="btn secondary" id="close">Fechar</button><button class="btn hidden" id="nextMessage">Próxima parte →</button><button class="btn" id="favorite">♡ Favoritar</button><button class="btn" id="share">Compartilhar</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<div class="account-overlay hidden" id="accountOverlay"><div class="account-sheet"><button class="account-x" id="accountClose" aria-label="Fechar">×</button><div class="eyebrow">50 CENTAVOS · SUA CONTA</div><h2 id="accountHeading">Entre na sua conta</h2><p id="accountHelp">Seu saldo e suas experiências ficam guardados com segurança.</p><label for="accountEmail">E-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="voce@email.com"><label for="accountPassword">Senha</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres"><div id="verifyRow" class="hidden"><label for="accountCode">Código enviado ao seu e-mail</label><input id="accountCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div><button class="btn" id="accountSubmit">Entrar</button><button class="account-switch" id="accountSwitch">Ainda não tenho conta. Criar agora</button><p class="account-error" id="accountError" role="alert"></p></div></div>
+<div class="account-overlay hidden" id="accountOverlay"><div class="account-sheet"><button class="account-x" id="accountClose" aria-label="Fechar">×</button><div class="eyebrow">50 CENTAVOS · SUA CONTA</div><h2 id="accountHeading">Entre na sua conta</h2><p id="accountHelp">Seu saldo e suas experiências ficam guardados com segurança.</p><label for="accountEmail">E-mail</label><input id="accountEmail" type="email" autocomplete="email" placeholder="voce@email.com"><label for="accountPassword">Senha</label><input id="accountPassword" type="password" autocomplete="current-password" placeholder="Mínimo de 8 caracteres"><button class="btn" id="accountSubmit">Entrar</button><button class="account-switch" id="accountSwitch">Ainda não tenho conta. Criar agora</button><p class="account-error" id="accountError" role="alert"></p></div></div>
 <script>
 const items=[
 {id:"secret1",cat:"Criatividade",emoji:"🪄",title:"A sala das pequenas maravilhas",desc:"Uma experiência bônus encontrada por quem explorou com curiosidade.",body:"🪄 BEM-VINDO À SALA DAS PEQUENAS MARAVILHAS\n\nEncontre três coisas comuns que merecem um segundo olhar: um objeto que facilita sua vida, um detalhe bonito que costuma passar despercebido e algo que guarda uma lembrança boa.\n\nEscolha uma delas e invente um nome de exposição para ela, como se estivesse num museu.\n\nSeu ingresso foi conquistado com curiosidade. Não há próxima fase obrigatória: o tesouro é seu para aproveitar quando quiser. ✨",free:true,secret:true},
@@ -184,13 +184,9 @@ async function api(path, options={}) {
 }
 function showAccount(mode="login"){
   accountMode=mode;document.getElementById("accountOverlay").classList.remove("hidden");
-  document.getElementById("verifyRow").classList.toggle("hidden",mode!=="verify");
-  document.getElementById("accountPassword").classList.toggle("hidden",mode==="verify");
-  document.querySelector('label[for="accountPassword"]').classList.toggle("hidden",mode==="verify");
-  document.getElementById("accountHeading").textContent=mode==="register"?"Crie sua conta":mode==="verify"?"Confirme seu e-mail":"Entre na sua conta";
-  document.getElementById("accountHelp").textContent=mode==="verify"?"Digite o código de seis dígitos que enviamos para seu e-mail.":"Seu saldo e suas experiências ficam guardados com segurança.";
-  document.getElementById("accountSubmit").textContent=mode==="register"?"Enviar código":mode==="verify"?"Confirmar e-mail":"Entrar";
-  document.getElementById("accountSwitch").classList.toggle("hidden",mode==="verify");
+  document.getElementById("accountHeading").textContent=mode==="register"?"Crie sua conta":"Entre na sua conta";
+  document.getElementById("accountHelp").textContent="Seu saldo e suas experiências ficam guardados com segurança.";
+  document.getElementById("accountSubmit").textContent=mode==="register"?"Criar conta":"Entrar";
   document.getElementById("accountSwitch").textContent=mode==="register"?"Já tenho conta. Entrar":"Ainda não tenho conta. Criar agora";
   document.getElementById("accountError").textContent="";
 }
@@ -219,11 +215,10 @@ document.getElementById("walletLogin").onclick=()=>showAccount("login");
 document.getElementById("accountClose").onclick=closeAccount;
 document.getElementById("accountSwitch").onclick=()=>showAccount(accountMode==="register"?"login":"register");
 document.getElementById("accountSubmit").onclick=async()=>{
-  const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value,code=document.getElementById("accountCode").value.trim(),button=document.getElementById("accountSubmit");
+  const email=document.getElementById("accountEmail").value.trim(),password=document.getElementById("accountPassword").value,button=document.getElementById("accountSubmit");
   const error=document.getElementById("accountError");error.textContent="";button.disabled=true;
   try{
-    if(accountMode==="register"){await api("/api/auth/register",{method:"POST",body:JSON.stringify({email,password})});showAccount("verify");document.getElementById("accountEmail").value=email;}
-    else if(accountMode==="verify"){await api("/api/auth/verify",{method:"POST",body:JSON.stringify({email,code})});closeAccount();await refreshWallet();toast("Conta confirmada! Bem-vindo ao 50 Centavos. ✨");}
+    if(accountMode==="register"){await api("/api/auth/register",{method:"POST",body:JSON.stringify({email,password})});closeAccount();await refreshWallet();toast("Conta criada! Bem-vindo ao 50 Centavos. ✨");}
     else{await api("/api/auth/login",{method:"POST",body:JSON.stringify({email,password})});closeAccount();await refreshWallet();toast("Você entrou na sua conta!");}
   }catch(e){error.textContent=e.message}
   finally{button.disabled=false}
