@@ -4,7 +4,7 @@ Aplicativo mobile-first de microexperiências digitais: humor, curiosidades, men
 
 ## Estado atual
 
-- Catálogo com 20 experiências.
+- Catálogo com 30 experiências principais e 1 bônus secreto desbloqueável.
 - Conteúdos gratuitos e prévias premium (preço planejado: R$ 0,50).
 - Busca, filtros por categoria, favoritos e histórico local.
 - Surpresa grátis diária.
